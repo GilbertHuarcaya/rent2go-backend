@@ -1,0 +1,41 @@
+package app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.services;
+
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.Vehicle;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.GetAvailableVehiclesQuery;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.GetVehicleDetailsQuery;
+
+import java.util.List;
+
+/**
+ * VehicleQueryService
+ *
+ * Domain service interface for vehicle query handling.
+ * Defines contract for query handlers in the application layer.
+ *
+ * Hexagonal Architecture: Service port (domain layer interface)
+ */
+public interface VehicleQueryService {
+
+    /**
+     * Get details of a specific vehicle by ID
+     *
+     * @param query GetVehicleDetailsQuery with vehicle ID
+     * @return Vehicle aggregate with full details
+     */
+    Vehicle handle(GetVehicleDetailsQuery query);
+
+    /**
+     * Get all available vehicles matching criteria
+     *
+     * @param query GetAvailableVehiclesQuery with filter criteria
+     * @return List of available vehicles
+     */
+    List<Vehicle> handle(GetAvailableVehiclesQuery query);
+
+    /**
+     * Get all available vehicles (no filter)
+     *
+     * @return List of all available vehicles
+     */
+    List<Vehicle> getAllAvailableVehicles();
+}

@@ -1,6 +1,6 @@
 package app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates;
 
-import app.web.rtgtechnologies.rent2go.shared.domain.BaseAggregateRoot;
+import app.web.rtgtechnologies.rent2go.shared.domain.model.aggregates.AuditableAbstractAggregateRoot;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class VehicleFeature extends BaseAggregateRoot<Long> {
+public class VehicleFeature extends AuditableAbstractAggregateRoot<VehicleFeature> {
 
     @Column(unique = true, nullable = false, length = 100)
     private String name;

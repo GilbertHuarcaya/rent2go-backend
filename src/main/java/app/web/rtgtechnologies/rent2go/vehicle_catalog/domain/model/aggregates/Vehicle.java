@@ -1,8 +1,6 @@
 package app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates;
 
-import app.web.rtgtechnologies.rent2go.shared.domain.BaseAggregateRoot;
-import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.valueobjects.Location;
-import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.valueobjects.PricePerDay;
+import app.web.rtgtechnologies.rent2go.shared.domain.model.aggregates.AuditableAbstractAggregateRoot;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.valueobjects.VehicleStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -30,7 +28,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Vehicle extends BaseAggregateRoot<Long> {
+public class Vehicle extends AuditableAbstractAggregateRoot<Vehicle> {
 
     @Column(unique = true, nullable = false, length = 20)
     private String licensePlate;

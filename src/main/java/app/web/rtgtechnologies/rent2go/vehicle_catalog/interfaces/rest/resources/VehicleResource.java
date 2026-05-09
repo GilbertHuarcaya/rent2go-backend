@@ -6,28 +6,36 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.Date;
 
 /**
- * RegisterVehicleRequest DTO
- * 
- * Request payload for registering a new vehicle in the catalog.
+ * VehicleResource
+ *
+ * Response DTO for vehicle data.
+ * Carries data from application layer back to HTTP layer.
+ *
+ * Hexagonal Architecture: Response resource (interfaces layer)
  */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class RegisterVehicleRequest {
+public class VehicleResource {
 
+    private Long id;
     private String licensePlate;
     private String make;
     private String model;
     private Integer year;
     private String vin;
+    private String status;
     private BigDecimal dailyPrice;
-    private Long categoryId;
+    private String categoryName;
     private String location;
     private String description;
     private Integer seats;
     private String transmission;
     private String fuelType;
+    private Date createdAt;
+    private Date updatedAt;
 }

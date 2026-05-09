@@ -1,55 +1,68 @@
-package app.web.rtgtechnologies.rent2go.vehicle_catalog.application.internal.services;
+package app.web.rtgtechnologies.rent2go.vehicle_catalog.application.internal.commandservices;
 
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.Vehicle;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.VehicleCategory;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.RegisterVehicleCommand;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.UpdateVehiclePricingCommand;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.services.VehicleCommandService;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.valueobjects.VehicleStatus;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.infrastructure.persistence.jpa.repositories.VehicleCategoryRepository;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.infrastructure.persistence.jpa.repositories.VehicleRepository;
-import app.web.rtgtechnologies.rent2go.vehicle_catalog.interfaces.rest.resources.VehicleResponse;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.stream.Collectors;
-
 /**
- * VehicleApplicationService
- * 
- * Application service that handles commands for vehicle operations.
- * Orchestrates between domain logic and persistence layer (Command Handler).
- * 
- * CQRS Pattern: Command Handler that processes RegisterVehicleCommand and UpdateVehiclePricingCommand
+ * VehicleCommandServiceImpl
+ *
+ * Application service implementation for vehicle command handling.
+ * Orchestrates between domain logic and persistence layer.
+ *
+ * Hexagonal Architecture: Command Handler (application layer)
+ * CQRS Pattern: Command Handler for RegisterVehicleCommand and UpdateVehiclePricingCommand
+ *
+ * Returns domain aggregates (not DTOs). DTOs are created by Assemblers in the interfaces layer.
  */
 @Service
 @AllArgsConstructor
 @Transactional
-public class VehicleApplicationService {
+public class VehicleCommandServiceImpl implements VehicleCommandService {
 
     private final VehicleRepository vehicleRepository;
     private final VehicleCategoryRepository vehicleCategoryRepository;
 
     /**
      * Handle RegisterVehicleCommand
-     * 
+     *
      * Creates and persists a new vehicle in the catalog.
+     *
+     * @param command RegisterVehicleCommand with vehicle details
+     * @return Created Vehicle aggregate
+     * @throws IllegalArgumentException if duplicate license plate or VIN
+     * @throws IllegalArgumentException if category not found
      */
-    public VehicleResponse handle(RegisterVehicleCommand command) {
+    @Override
+    public Vehicle handle(RegisterVehicleCommand command) {
         // Validate vehicle doesn't already exist
         if (vehicleRepository.findByLicensePlate(command.licensePlate()).isPresent()) {
-            throw new IllegalArgumentException("Vehicle with license plate already exists: " + command.licensePlate());
+            throw new IllegalArgumentException(
+                "Vehicle with license plate already exists: " + command.licensePlate()
+            );
         }
 
         if (vehicleRepository.findByVin(command.vin()).isPresent()) {
-            throw new IllegalArgumentException("Vehicle with VIN already exists: " + command.vin());
+            throw new IllegalArgumentException(
+                "Vehicle with VIN already exists: " + command.vin()
+            );
         }
 
         // Fetch category
         VehicleCategory category = vehicleCategoryRepository.findById(command.categoryId())
-            .orElseThrow(() -> new IllegalArgumentException("Category not found: " + command.categoryId()));
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Category not found: " + command.categoryId()
+            ));
 
-        // Create and save vehicle
+        // Create vehicle aggregate
         Vehicle vehicle = Vehicle.builder()
             .licensePlate(command.licensePlate())
             .make(command.make())
@@ -66,47 +79,27 @@ public class VehicleApplicationService {
             .fuelType(command.fuelType())
             .build();
 
-        Vehicle savedVehicle = vehicleRepository.save(vehicle);
-
-        return toResponse(savedVehicle);
+        // Persist and return domain aggregate (not DTO)
+        return vehicleRepository.save(vehicle);
     }
 
     /**
      * Handle UpdateVehiclePricingCommand
-     * 
+     *
      * Updates the daily price of an existing vehicle.
+     *
+     * @param command UpdateVehiclePricingCommand with vehicle ID and new price
+     * @return Updated Vehicle aggregate
+     * @throws IllegalArgumentException if vehicle not found
      */
-    public VehicleResponse handle(UpdateVehiclePricingCommand command) {
+    @Override
+    public Vehicle handle(UpdateVehiclePricingCommand command) {
         Vehicle vehicle = vehicleRepository.findById(command.vehicleId())
-            .orElseThrow(() -> new IllegalArgumentException("Vehicle not found: " + command.vehicleId()));
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Vehicle not found: " + command.vehicleId()
+            ));
 
         vehicle.updateDailyPrice(command.newDailyPrice());
-        Vehicle updated = vehicleRepository.save(vehicle);
-
-        return toResponse(updated);
-    }
-
-    /**
-     * Convert Vehicle entity to VehicleResponse DTO
-     */
-    private VehicleResponse toResponse(Vehicle vehicle) {
-        return VehicleResponse.builder()
-            .id(vehicle.getId())
-            .licensePlate(vehicle.getLicensePlate())
-            .make(vehicle.getMake())
-            .model(vehicle.getModel())
-            .year(vehicle.getYear())
-            .vin(vehicle.getVin())
-            .status(vehicle.getStatus().toString())
-            .dailyPrice(vehicle.getDailyPrice())
-            .categoryName(vehicle.getCategory().getName())
-            .location(vehicle.getLocation())
-            .description(vehicle.getDescription())
-            .seats(vehicle.getSeats())
-            .transmission(vehicle.getTransmission())
-            .fuelType(vehicle.getFuelType())
-            .createdAt(vehicle.getCreatedAt())
-            .updatedAt(vehicle.getUpdatedAt())
-            .build();
+        return vehicleRepository.save(vehicle);
     }
 }
