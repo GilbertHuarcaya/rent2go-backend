@@ -1,52 +1,93 @@
 package app.web.rtgtechnologies.rent2go.shared.infrastructure.persistence.jpa.configuration.strategy;
 
-import io.github.encryptorcode.pluralize.Pluralize;
 import org.hibernate.boot.model.naming.Identifier;
-import org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl;
+import org.hibernate.boot.model.naming.PhysicalNamingStrategy;
 import org.hibernate.engine.jdbc.env.spi.JdbcEnvironment;
 
+import static io.github.encryptorcode.pluralize.Pluralize.pluralize;
+
 /**
- * Custom Hibernate Naming Strategy - Aligned with Rent2Go and GeOps conventions
- * 
- * Converts entity names to snake_case and pluralizes table names:
- * - User -> users
- * - Vehicle -> vehicles
- * - BookingReservation -> booking_reservations
- * - UserProfile -> user_profiles
- * - VehicleFeature -> vehicle_features
- * 
- * Follows DDD patterns for bounded contexts and ensures consistency with database schema.
+ * SnakeCase Physical Naming Strategy
+ * @summary
+ * This class is used to convert the table names and column names to snake case.
+ * It also pluralizes the table names.
+ * It implements the PhysicalNamingStrategy interface from Hibernate.
+ * @since 1.0
+ * @see PhysicalNamingStrategy
  */
-public class SnakeCaseWithPluralizedTablePhysicalNamingStrategy extends PhysicalNamingStrategyStandardImpl {
-
-    /**
-     * Convert entity class name to pluralized snake_case table name
-     * Example: VehicleCategory -> vehicle_categories
-     */
+public class SnakeCaseWithPluralizedTablePhysicalNamingStrategy implements PhysicalNamingStrategy {
     @Override
-    public Identifier toPhysicalTableName(Identifier name, JdbcEnvironment context) {
-        String logicalName = name.getText();
-        String snakeCase = camelCaseToSnakeCase(logicalName);
-        String pluralized = Pluralize.pluralize(snakeCase);
-        return new Identifier(pluralized, name.isQuoted());
+    public Identifier toPhysicalCatalogName(Identifier identifier, JdbcEnvironment jdbcEnvironment) {
+        return this.toSnakeCase(identifier);
     }
 
     /**
-     * Convert entity property names to snake_case column names
-     * Example: createdAt -> created_at
+     * Converts the Schema Name to Snake Case
+     * @param identifier schema name
+     * @param jdbcEnvironment jdbc environment
+     * @return Snake Case Schema Name
      */
     @Override
-    public Identifier toPhysicalColumnName(Identifier name, JdbcEnvironment context) {
-        String logicalName = name.getText();
-        String snakeCase = camelCaseToSnakeCase(logicalName);
-        return new Identifier(snakeCase, name.isQuoted());
+    public Identifier toPhysicalSchemaName(Identifier identifier, JdbcEnvironment jdbcEnvironment) {
+        return this.toSnakeCase(identifier);
     }
 
     /**
-     * Helper method to convert CamelCase to snake_case
-     * Example: MyClassName -> my_class_name
+     * Converts the Table Name to Snake Case and Pluralizes it
+     * @param identifier table name
+     * @param jdbcEnvironment jdbc environment
+     * @return Snake Case and Pluralized Table Name
      */
-    private String camelCaseToSnakeCase(String input) {
-        return input.replaceAll("([a-z])([A-Z])", "$1_$2").toLowerCase();
+    @Override
+    public Identifier toPhysicalTableName(Identifier identifier, JdbcEnvironment jdbcEnvironment) {
+        return this.toSnakeCase(this.toPlural(identifier));
+    }
+
+    /**
+     * Converts the Sequence Name to Snake Case
+     * @param identifier sequence name
+     * @param jdbcEnvironment jdbc environment
+     * @return Snake Case Sequence Name
+     */
+    @Override
+    public Identifier toPhysicalSequenceName(Identifier identifier, JdbcEnvironment jdbcEnvironment) {
+        return this.toSnakeCase(identifier);
+    }
+
+    /**
+     * Converts the Column Name to Snake Case
+     * @param identifier column name
+     * @param jdbcEnvironment jdbc environment
+     * @return Snake Case Column Name
+     */
+    @Override
+    public Identifier toPhysicalColumnName(Identifier identifier, JdbcEnvironment jdbcEnvironment) {
+        return this.toSnakeCase(identifier);
+    }
+
+    /**
+     * Converts the Identifier to Snake Case
+     * @param identifier object identifier
+     * @return Snake Case Identifier
+     */
+    private Identifier toSnakeCase(final Identifier identifier) {
+        if (identifier == null) return null;
+
+        final String regex = "([a-z])([A-Z])";
+        final String replacement = "$1_$2";
+        final String newName = identifier.getText()
+                .replaceAll(regex, replacement)
+                .toLowerCase();
+        return Identifier.toIdentifier(newName);
+    }
+
+    /**
+     * Pluralizes the Identifier
+     * @param identifier object identifier
+     * @return Pluralized Identifier
+     */
+    private Identifier toPlural(final Identifier identifier) {
+        final String newName = pluralize(identifier.getText());
+        return Identifier.toIdentifier(newName);
     }
 }
