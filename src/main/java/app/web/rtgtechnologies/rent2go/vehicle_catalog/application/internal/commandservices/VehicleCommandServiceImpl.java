@@ -2,8 +2,11 @@ package app.web.rtgtechnologies.rent2go.vehicle_catalog.application.internal.com
 
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.Vehicle;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.VehicleCategory;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.VehicleImage;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.RegisterVehicleCommand;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.RemoveVehicleImageCommand;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.UpdateVehiclePricingCommand;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.UploadVehicleImageCommand;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.services.VehicleCommandService;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.valueobjects.VehicleStatus;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.infrastructure.persistence.jpa.repositories.VehicleCategoryRepository;
@@ -11,6 +14,8 @@ import app.web.rtgtechnologies.rent2go.vehicle_catalog.infrastructure.persistenc
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 
 /**
  * VehicleCommandServiceImpl
@@ -105,6 +110,69 @@ public class VehicleCommandServiceImpl implements VehicleCommandService {
             ));
 
         vehicle.updateDailyPrice(command.newDailyPrice());
+        return vehicleRepository.save(vehicle);
+    }
+
+    /**
+     * Handle UploadVehicleImageCommand
+     *
+     * Uploads and attaches an image to a vehicle.
+     *
+     * @param command UploadVehicleImageCommand with vehicle ID and image details
+     * @return Updated Vehicle aggregate with new image
+     * @throws IllegalArgumentException if vehicle not found
+     * @throws IllegalArgumentException if imagePath is empty
+     */
+    @Override
+    public Vehicle handle(UploadVehicleImageCommand command) {
+        if (command.imagePath() == null || command.imagePath().isBlank()) {
+            throw new IllegalArgumentException("Image path cannot be empty");
+        }
+
+        Vehicle vehicle = vehicleRepository.findById(command.vehicleId())
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Vehicle not found: " + command.vehicleId()
+            ));
+
+        // Create new VehicleImage entity
+        VehicleImage image = VehicleImage.builder()
+            .vehicleId(command.vehicleId())
+            .imagePath(command.imagePath())
+            .imageUrl(command.imageUrl())
+            .isPrimary(command.isPrimary() != null && command.isPrimary())
+            .uploadDate(LocalDateTime.now())
+            .build();
+
+        // Add image to vehicle aggregate
+        vehicle.addImage(image);
+
+        return vehicleRepository.save(vehicle);
+    }
+
+    /**
+     * Handle RemoveVehicleImageCommand
+     *
+     * Removes an image from a vehicle.
+     *
+     * @param command RemoveVehicleImageCommand with vehicle and image IDs
+     * @return Updated Vehicle aggregate with image removed
+     * @throws IllegalArgumentException if vehicle not found
+     * @throws IllegalArgumentException if image not found in vehicle
+     */
+    @Override
+    public Vehicle handle(RemoveVehicleImageCommand command) {
+        Vehicle vehicle = vehicleRepository.findById(command.vehicleId())
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Vehicle not found: " + command.vehicleId()
+            ));
+
+        boolean removed = vehicle.removeImage(command.imageId());
+        if (!removed) {
+            throw new IllegalArgumentException(
+                "Image not found for vehicle: " + command.vehicleId()
+            );
+        }
+
         return vehicleRepository.save(vehicle);
     }
 }

@@ -39,4 +39,13 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long>, JpaSpec
 
     @Query("SELECT COUNT(v) FROM Vehicle v WHERE v.status = :status")
     long countVehiclesByStatus(@Param("status") VehicleStatus status);
+
+    /**
+     * Find vehicle by ID with all images eager-loaded.
+     * 
+     * @param id Vehicle ID
+     * @return Optional containing Vehicle with images if found
+     */
+    @Query("SELECT DISTINCT v FROM Vehicle v LEFT JOIN FETCH v.images WHERE v.id = :id")
+    Optional<Vehicle> findByIdWithImages(@Param("id") Long id);
 }

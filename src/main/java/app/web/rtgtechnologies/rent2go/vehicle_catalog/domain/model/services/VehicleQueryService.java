@@ -3,6 +3,7 @@ package app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.services;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.Vehicle;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.GetAvailableVehiclesQuery;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.GetVehicleDetailsQuery;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.SearchVehiclesByCriteriaQuery;
 
 import java.util.List;
 
@@ -31,6 +32,14 @@ public interface VehicleQueryService {
      * @return List of available vehicles
      */
     List<Vehicle> handle(GetAvailableVehiclesQuery query);
+
+    /**
+     * Search available vehicles by search criteria (HU02, HU03)
+     *
+     * @param query SearchVehiclesByCriteriaQuery with search filters
+     * @return List of vehicles matching criteria
+     */
+    List<Vehicle> handle(SearchVehiclesByCriteriaQuery query);
 
     /**
      * Get all available vehicles (no filter)

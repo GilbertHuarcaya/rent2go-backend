@@ -3,7 +3,9 @@ package app.web.rtgtechnologies.rent2go.vehicle_catalog.application.internal.que
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.Vehicle;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.GetAvailableVehiclesQuery;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.GetVehicleDetailsQuery;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.SearchVehiclesByCriteriaQuery;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.services.VehicleQueryService;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.valueobjects.SearchCriteria;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.valueobjects.VehicleStatus;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.infrastructure.persistence.jpa.repositories.VehicleRepository;
 import lombok.AllArgsConstructor;
@@ -17,7 +19,7 @@ import java.util.List;
  * VehicleQueryServiceImpl
  *
  * Query handler for vehicle searches and lookups.
- * Handles read-only queries (GetAvailableVehiclesQuery, GetVehicleDetailsQuery).
+ * Handles read-only queries (GetAvailableVehiclesQuery, GetVehicleDetailsQuery, SearchVehiclesByCriteriaQuery).
  *
  * Hexagonal Architecture: Query Handler (application layer)
  * CQRS Pattern: Query Handler
@@ -67,6 +69,48 @@ public class VehicleQueryServiceImpl implements VehicleQueryService {
             .orElseThrow(() -> new IllegalArgumentException(
                 "Vehicle not found: " + query.vehicleId()
             ));
+    }
+
+    /**
+     * Handle SearchVehiclesByCriteriaQuery
+     *
+     * Searches for available vehicles matching the provided criteria.
+     * Supports filtering by: price range, categories, and location.
+     *
+     * @param query SearchVehiclesByCriteriaQuery with search criteria
+     * @return List of vehicles matching criteria
+     */
+    @Override
+    public List<Vehicle> handle(SearchVehiclesByCriteriaQuery query) {
+        SearchCriteria criteria = query.criteria();
+
+        // Start with all available vehicles
+        List<Vehicle> results = vehicleRepository.findByStatus(VehicleStatus.AVAILABLE);
+
+        // Filter by price range if provided
+        if (criteria.hasPrice()) {
+            results = results.stream()
+                .filter(v -> v.getDailyPrice().compareTo(criteria.getMinPrice()) >= 0 &&
+                           v.getDailyPrice().compareTo(criteria.getMaxPrice()) <= 0)
+                .toList();
+        }
+
+        // Filter by categories if provided
+        if (criteria.hasCategories()) {
+            results = results.stream()
+                .filter(v -> criteria.getCategories().contains(v.getCategory().getName()))
+                .toList();
+        }
+
+        // Filter by location if provided
+        if (criteria.hasLocation()) {
+            results = results.stream()
+                .filter(v -> v.getLocation() != null && 
+                           v.getLocation().equalsIgnoreCase(criteria.getLocation()))
+                .toList();
+        }
+
+        return results;
     }
 
     /**
