@@ -1,6 +1,7 @@
 package app.web.rtgtechnologies.rent2go.vehicle_catalog.infrastructure.persistence.jpa.repositories;
 
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.Vehicle;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.valueobjects.VehicleStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -25,16 +26,17 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long>, JpaSpec
 
     Optional<Vehicle> findByVin(String vin);
 
-    List<Vehicle> findByStatus(String status);
+    List<Vehicle> findByStatus(VehicleStatus status);
 
     List<Vehicle> findByCategoryId(Long categoryId);
 
-    @Query("SELECT v FROM Vehicle v WHERE v.status = 'AVAILABLE' AND v.dailyPrice BETWEEN :minPrice AND :maxPrice")
+    @Query("SELECT v FROM Vehicle v WHERE v.status = :status AND v.dailyPrice BETWEEN :minPrice AND :maxPrice")
     List<Vehicle> findAvailableVehiclesByPriceRange(
+        @Param("status") VehicleStatus status,
         @Param("minPrice") java.math.BigDecimal minPrice,
         @Param("maxPrice") java.math.BigDecimal maxPrice
     );
 
-    @Query("SELECT COUNT(v) FROM Vehicle v WHERE v.status = 'AVAILABLE'")
-    long countAvailableVehicles();
+    @Query("SELECT COUNT(v) FROM Vehicle v WHERE v.status = :status")
+    long countVehiclesByStatus(@Param("status") VehicleStatus status);
 }

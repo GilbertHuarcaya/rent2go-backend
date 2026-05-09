@@ -4,6 +4,7 @@ import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.V
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.VehicleCategory;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.RegisterVehicleCommand;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.UpdateVehiclePricingCommand;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.valueobjects.VehicleStatus;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.infrastructure.persistence.jpa.repositories.VehicleCategoryRepository;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.infrastructure.persistence.jpa.repositories.VehicleRepository;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.interfaces.rest.resources.VehicleResponse;
@@ -55,7 +56,7 @@ public class VehicleApplicationService {
             .model(command.model())
             .year(command.year())
             .vin(command.vin())
-            .status("AVAILABLE")
+            .status(VehicleStatus.AVAILABLE)
             .dailyPrice(command.dailyPrice())
             .category(category)
             .location(command.location())
@@ -96,7 +97,7 @@ public class VehicleApplicationService {
             .model(vehicle.getModel())
             .year(vehicle.getYear())
             .vin(vehicle.getVin())
-            .status(vehicle.getStatus())
+            .status(vehicle.getStatus().toString())
             .dailyPrice(vehicle.getDailyPrice())
             .categoryName(vehicle.getCategory().getName())
             .location(vehicle.getLocation())

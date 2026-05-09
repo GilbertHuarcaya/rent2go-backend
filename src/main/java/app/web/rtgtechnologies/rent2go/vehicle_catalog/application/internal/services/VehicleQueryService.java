@@ -3,6 +3,7 @@ package app.web.rtgtechnologies.rent2go.vehicle_catalog.application.internal.ser
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.Vehicle;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.GetAvailableVehiclesQuery;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.GetVehicleDetailsQuery;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.valueobjects.VehicleStatus;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.infrastructure.persistence.jpa.repositories.VehicleRepository;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.interfaces.rest.resources.VehicleResponse;
 import lombok.AllArgsConstructor;
@@ -38,11 +39,12 @@ public class VehicleQueryService {
 
         if (query.minPrice() != null && query.maxPrice() != null) {
             vehicles = vehicleRepository.findAvailableVehiclesByPriceRange(
+                VehicleStatus.AVAILABLE,
                 BigDecimal.valueOf(query.minPrice()),
                 BigDecimal.valueOf(query.maxPrice())
             );
         } else {
-            vehicles = vehicleRepository.findByStatus("AVAILABLE");
+            vehicles = vehicleRepository.findByStatus(VehicleStatus.AVAILABLE);
         }
 
         return vehicles.stream()
@@ -66,7 +68,7 @@ public class VehicleQueryService {
      * Get all available vehicles
      */
     public List<VehicleResponse> getAllAvailableVehicles() {
-        return vehicleRepository.findByStatus("AVAILABLE").stream()
+        return vehicleRepository.findByStatus(VehicleStatus.AVAILABLE).stream()
             .map(this::toResponse)
             .collect(Collectors.toList());
     }
@@ -82,7 +84,7 @@ public class VehicleQueryService {
             .model(vehicle.getModel())
             .year(vehicle.getYear())
             .vin(vehicle.getVin())
-            .status(vehicle.getStatus())
+            .status(vehicle.getStatus().toString())
             .dailyPrice(vehicle.getDailyPrice())
             .categoryName(vehicle.getCategory().getName())
             .location(vehicle.getLocation())
