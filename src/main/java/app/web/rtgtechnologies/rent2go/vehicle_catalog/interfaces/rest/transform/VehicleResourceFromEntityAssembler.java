@@ -36,6 +36,8 @@ public final class VehicleResourceFromEntityAssembler {
             .seats(entity.getSeats())
             .transmission(entity.getTransmission())
             .fuelType(entity.getFuelType())
+            .primaryImageUrl(entity.getPrimaryImageUrl())
+            .primaryImagePath(entity.getPrimaryImagePath())
             .createdAt(entity.getCreatedAt())
             .updatedAt(entity.getUpdatedAt())
             .build();

@@ -4,7 +4,9 @@ import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.V
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.VehicleCategory;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.VehicleImage;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.RegisterVehicleCommand;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.SetPrimaryVehicleImageCommand;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.RemoveVehicleImageCommand;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.UpdateVehicleDetailsCommand;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.UpdateVehiclePricingCommand;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.UploadVehicleImageCommand;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.services.VehicleCommandService;
@@ -114,6 +116,36 @@ public class VehicleCommandServiceImpl implements VehicleCommandService {
     }
 
     /**
+     * Handle UpdateVehicleDetailsCommand
+     */
+    @Override
+    public Vehicle handle(UpdateVehicleDetailsCommand command) {
+        Vehicle vehicle = vehicleRepository.findById(command.vehicleId())
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Vehicle not found: " + command.vehicleId()
+            ));
+
+        VehicleCategory category = vehicleCategoryRepository.findById(command.categoryId())
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Category not found: " + command.categoryId()
+            ));
+
+        vehicle.updateDetails(
+            category,
+            command.make(),
+            command.model(),
+            command.year(),
+            command.location(),
+            command.description(),
+            command.seats(),
+            command.transmission(),
+            command.fuelType()
+        );
+
+        return vehicleRepository.save(vehicle);
+    }
+
+    /**
      * Handle UploadVehicleImageCommand
      *
      * Uploads and attaches an image to a vehicle.
@@ -172,6 +204,20 @@ public class VehicleCommandServiceImpl implements VehicleCommandService {
             );
         }
 
+        return vehicleRepository.save(vehicle);
+    }
+
+    /**
+     * Handle SetPrimaryVehicleImageCommand
+     */
+    @Override
+    public Vehicle handle(SetPrimaryVehicleImageCommand command) {
+        Vehicle vehicle = vehicleRepository.findByIdWithImages(command.vehicleId())
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Vehicle not found: " + command.vehicleId()
+            ));
+
+        vehicle.setPrimaryImage(command.imageId());
         return vehicleRepository.save(vehicle);
     }
 }

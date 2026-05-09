@@ -36,6 +36,8 @@ public class VehicleResource {
     private Integer seats;
     private String transmission;
     private String fuelType;
+    private String primaryImageUrl;
+    private String primaryImagePath;
     private Date createdAt;
     private Date updatedAt;
 }

@@ -62,6 +62,12 @@ public class Vehicle extends AuditableAbstractAggregateRoot<Vehicle> {
     @Column(length = 100)
     private String location;
 
+    @Column(name = "primary_image_path", length = 500)
+    private String primaryImagePath;
+
+    @Column(name = "primary_image_url", length = 255)
+    private String primaryImageUrl;
+
     @Column(length = 500)
     private String description;
 
@@ -109,6 +115,27 @@ public class Vehicle extends AuditableAbstractAggregateRoot<Vehicle> {
         this.dailyPrice = newPrice;
     }
 
+    /**
+     * Update vehicle profile details.
+     */
+    public void updateDetails(VehicleCategory category, String make, String model, Integer year,
+                              String location, String description, Integer seats,
+                              String transmission, String fuelType) {
+        if (category == null) {
+            throw new IllegalArgumentException("Category cannot be null");
+        }
+
+        this.category = category;
+        this.make = make;
+        this.model = model;
+        this.year = year;
+        this.location = location;
+        this.description = description;
+        this.seats = seats;
+        this.transmission = transmission;
+        this.fuelType = fuelType;
+    }
+
     public void retire() {
         this.status = VehicleStatus.RETIRED;
     }
@@ -125,17 +152,24 @@ public class Vehicle extends AuditableAbstractAggregateRoot<Vehicle> {
         if (image == null) {
             throw new IllegalArgumentException("Image cannot be null");
         }
-        
-        // If this image is marked as primary, unmark any existing primary
-        if (image.isPrimary()) {
+
+        boolean shouldBePrimary = image.isPrimary() || this.images.isEmpty();
+
+        if (shouldBePrimary) {
             this.images.stream()
                 .filter(VehicleImage::isPrimary)
                 .forEach(VehicleImage::unmarkAsPrimary);
+            image.markAsPrimary();
         }
         
         // Set bidirectional relationship
         image.setVehicle(this);
         this.images.add(image);
+
+        if (shouldBePrimary) {
+            this.primaryImagePath = image.getImagePath();
+            this.primaryImageUrl = image.getImageUrl();
+        }
     }
 
     /**
@@ -145,7 +179,46 @@ public class Vehicle extends AuditableAbstractAggregateRoot<Vehicle> {
      * @return true if removed, false if not found
      */
     public boolean removeImage(Long imageId) {
-        return this.images.removeIf(img -> img.getId().equals(imageId));
+        VehicleImage removed = this.images.stream()
+            .filter(img -> img.getId() != null && img.getId().equals(imageId))
+            .findFirst()
+            .orElse(null);
+
+        if (removed == null) {
+            return false;
+        }
+
+        boolean wasPrimary = removed.isPrimary();
+        this.images.remove(removed);
+
+        if (wasPrimary) {
+            VehicleImage nextPrimary = this.images.stream().findFirst().orElse(null);
+            if (nextPrimary != null) {
+                nextPrimary.markAsPrimary();
+                this.primaryImagePath = nextPrimary.getImagePath();
+                this.primaryImageUrl = nextPrimary.getImageUrl();
+            } else {
+                this.primaryImagePath = null;
+                this.primaryImageUrl = null;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Mark an existing image as the primary image.
+     */
+    public void setPrimaryImage(Long imageId) {
+        VehicleImage selected = this.images.stream()
+            .filter(img -> img.getId() != null && img.getId().equals(imageId))
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("Image not found: " + imageId));
+
+        this.images.forEach(VehicleImage::unmarkAsPrimary);
+        selected.markAsPrimary();
+        this.primaryImagePath = selected.getImagePath();
+        this.primaryImageUrl = selected.getImageUrl();
     }
 
     /**

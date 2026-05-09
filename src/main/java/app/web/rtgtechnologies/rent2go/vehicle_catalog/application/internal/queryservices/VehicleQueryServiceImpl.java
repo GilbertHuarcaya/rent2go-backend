@@ -1,8 +1,10 @@
 package app.web.rtgtechnologies.rent2go.vehicle_catalog.application.internal.queryservices;
 
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.Vehicle;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.VehicleImage;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.GetAvailableVehiclesQuery;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.GetVehicleDetailsQuery;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.GetVehicleImagesQuery;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.SearchVehiclesByCriteriaQuery;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.services.VehicleQueryService;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.valueobjects.SearchCriteria;
@@ -65,10 +67,23 @@ public class VehicleQueryServiceImpl implements VehicleQueryService {
      */
     @Override
     public Vehicle handle(GetVehicleDetailsQuery query) {
-        return vehicleRepository.findById(query.vehicleId())
+        return vehicleRepository.findByIdWithImages(query.vehicleId())
             .orElseThrow(() -> new IllegalArgumentException(
                 "Vehicle not found: " + query.vehicleId()
             ));
+    }
+
+    /**
+     * Handle GetVehicleImagesQuery
+     */
+    @Override
+    public List<VehicleImage> handle(GetVehicleImagesQuery query) {
+        Vehicle vehicle = vehicleRepository.findByIdWithImages(query.vehicleId())
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Vehicle not found: " + query.vehicleId()
+            ));
+
+        return vehicle.getImages();
     }
 
     /**

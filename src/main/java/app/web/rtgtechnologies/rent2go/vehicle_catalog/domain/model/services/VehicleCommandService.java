@@ -3,7 +3,9 @@ package app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.services;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.Vehicle;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.VehicleImage;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.RegisterVehicleCommand;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.SetPrimaryVehicleImageCommand;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.RemoveVehicleImageCommand;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.UpdateVehicleDetailsCommand;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.UpdateVehiclePricingCommand;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.commands.UploadVehicleImageCommand;
 
@@ -34,6 +36,14 @@ public interface VehicleCommandService {
     Vehicle handle(UpdateVehiclePricingCommand command);
 
     /**
+     * Update editable details of a vehicle
+     *
+     * @param command UpdateVehicleDetailsCommand with vehicle profile details
+     * @return Updated Vehicle aggregate
+     */
+    Vehicle handle(UpdateVehicleDetailsCommand command);
+
+    /**
      * Upload and attach an image to a vehicle
      *
      * @param command UploadVehicleImageCommand with image details
@@ -48,4 +58,12 @@ public interface VehicleCommandService {
      * @return Updated Vehicle aggregate with image removed
      */
     Vehicle handle(RemoveVehicleImageCommand command);
+
+    /**
+     * Mark one existing image as the primary image for a vehicle
+     *
+     * @param command SetPrimaryVehicleImageCommand with vehicle and image IDs
+     * @return Updated Vehicle aggregate
+     */
+    Vehicle handle(SetPrimaryVehicleImageCommand command);
 }

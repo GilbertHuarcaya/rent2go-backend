@@ -1,8 +1,10 @@
 package app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.services;
 
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.Vehicle;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.aggregates.VehicleImage;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.GetAvailableVehiclesQuery;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.GetVehicleDetailsQuery;
+import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.GetVehicleImagesQuery;
 import app.web.rtgtechnologies.rent2go.vehicle_catalog.domain.model.queries.SearchVehiclesByCriteriaQuery;
 
 import java.util.List;
@@ -24,6 +26,14 @@ public interface VehicleQueryService {
      * @return Vehicle aggregate with full details
      */
     Vehicle handle(GetVehicleDetailsQuery query);
+
+    /**
+     * Get all images for a specific vehicle
+     *
+     * @param query GetVehicleImagesQuery with vehicle ID
+     * @return List of images for that vehicle
+     */
+    List<VehicleImage> handle(GetVehicleImagesQuery query);
 
     /**
      * Get all available vehicles matching criteria
