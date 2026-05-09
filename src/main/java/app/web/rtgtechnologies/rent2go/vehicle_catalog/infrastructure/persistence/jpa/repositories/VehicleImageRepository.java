@@ -25,7 +25,7 @@ public interface VehicleImageRepository extends JpaRepository<VehicleImage, Long
      * @param vehicleId Vehicle ID
      * @return List of images for that vehicle
      */
-    List<VehicleImage> findByVehicleId(Long vehicleId);
+    List<VehicleImage> findByVehicle_Id(Long vehicleId);
 
     /**
      * Find the primary image for a vehicle.
@@ -33,7 +33,7 @@ public interface VehicleImageRepository extends JpaRepository<VehicleImage, Long
      * @param vehicleId Vehicle ID
      * @return Optional containing the primary image if it exists
      */
-    @Query("SELECT vi FROM VehicleImage vi WHERE vi.vehicleId = :vehicleId AND vi.isPrimary = true")
+    @Query("SELECT vi FROM VehicleImage vi WHERE vi.vehicle.id = :vehicleId AND vi.isPrimary = true")
     Optional<VehicleImage> findPrimaryImageByVehicleId(@Param("vehicleId") Long vehicleId);
 
     /**
@@ -42,12 +42,12 @@ public interface VehicleImageRepository extends JpaRepository<VehicleImage, Long
      * @param vehicleId Vehicle ID
      * @return Number of images
      */
-    long countByVehicleId(Long vehicleId);
+    long countByVehicle_Id(Long vehicleId);
 
     /**
      * Delete all images for a vehicle (cascade cleanup).
      * 
      * @param vehicleId Vehicle ID
      */
-    void deleteByVehicleId(Long vehicleId);
+    void deleteByVehicle_Id(Long vehicleId);
 }

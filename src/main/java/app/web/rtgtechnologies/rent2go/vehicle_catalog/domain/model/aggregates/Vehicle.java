@@ -75,8 +75,7 @@ public class Vehicle extends AuditableAbstractAggregateRoot<Vehicle> {
     private String fuelType;
 
     @Builder.Default
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "vehicle_id")
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY, mappedBy = "vehicle")
     private List<VehicleImage> images = new ArrayList<>();
 
     // ========== Business Logic ==========
@@ -134,7 +133,8 @@ public class Vehicle extends AuditableAbstractAggregateRoot<Vehicle> {
                 .forEach(VehicleImage::unmarkAsPrimary);
         }
         
-        image.setVehicleId(this.getId());
+        // Set bidirectional relationship
+        image.setVehicle(this);
         this.images.add(image);
     }
 

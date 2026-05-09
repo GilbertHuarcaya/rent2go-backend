@@ -136,7 +136,6 @@ public class VehicleCommandServiceImpl implements VehicleCommandService {
 
         // Create new VehicleImage entity
         VehicleImage image = VehicleImage.builder()
-            .vehicleId(command.vehicleId())
             .imagePath(command.imagePath())
             .imageUrl(command.imageUrl())
             .isPrimary(command.isPrimary() != null && command.isPrimary())

@@ -32,9 +32,9 @@ import java.time.LocalDateTime;
 @Builder
 public class VehicleImage extends AuditableAbstractAggregateRoot<VehicleImage> {
 
-    // Note: vehicleId is managed by Vehicle.java via @JoinColumn
-    // Do NOT add @Column annotation here to avoid Hibernate duplicate mapping
-    private Long vehicleId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vehicle_id", nullable = false)
+    private Vehicle vehicle;
 
     @Column(nullable = false, length = 500)
     private String imagePath;
@@ -82,9 +82,9 @@ public class VehicleImage extends AuditableAbstractAggregateRoot<VehicleImage> {
     }
 
     /**
-     * Set the vehicle ID for this image (used by aggregate root).
+     * Set the vehicle reference for this image (used by aggregate root).
      */
-    public void setVehicleId(Long vehicleId) {
-        this.vehicleId = vehicleId;
+    public void setVehicle(Vehicle vehicle) {
+        this.vehicle = vehicle;
     }
 }
