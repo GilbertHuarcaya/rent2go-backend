@@ -1,8 +1,10 @@
 package app.web.rtgtechnologies.rent2go.iam.interfaces.rest;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import app.web.rtgtechnologies.rent2go.iam.application.internal.commandservices.UserCommandServiceImpl;
 import app.web.rtgtechnologies.rent2go.iam.application.internal.queryservices.UserQueryServiceImpl;
@@ -19,8 +21,9 @@ import app.web.rtgtechnologies.rent2go.iam.interfaces.rest.transform.LoginComman
 import app.web.rtgtechnologies.rent2go.iam.interfaces.rest.transform.RegisterUserCommandFromResourceAssembler;
 import app.web.rtgtechnologies.rent2go.iam.interfaces.rest.transform.UserResourceFromEntityAssembler;
 
+@Tag(name = "Auth", description = "Authentication operations")
 @RestController
-@RequestMapping("/api/v1/auth")
+@RequestMapping(value = "/api/v1/auth", produces = MediaType.APPLICATION_JSON_VALUE)
 public class UserController {
 
     private final UserCommandServiceImpl userCommandService;

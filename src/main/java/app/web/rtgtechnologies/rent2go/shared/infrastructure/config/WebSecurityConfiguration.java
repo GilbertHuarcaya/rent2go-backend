@@ -1,58 +1,68 @@
 package app.web.rtgtechnologies.rent2go.shared.infrastructure.config;
 
+import app.web.rtgtechnologies.rent2go.iam.infrastructure.authorization.BearerAuthorizationRequestFilter;
+import app.web.rtgtechnologies.rent2go.iam.infrastructure.authorization.UnauthorizedRequestHandlerEntryPoint;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 
 import java.util.List;
 
-/**
- * WebSecurityConfiguration
- * 
- * Spring Security configuration for Rent2Go backend.
- * 
- * Security Strategy:
- * - JWT-based authentication (Bearer tokens in Authorization header)
- * - Public access to API documentation (Swagger/OpenAPI)
- * - Public access to API endpoints (authentication via JWT)
- * - CORS enabled for frontend (http://localhost:4200 in dev)
- * - CSRF disabled (stateless REST API, not vulnerable)
- * - Session management: STATELESS (no server-side sessions)
- * 
- * Following GeOps pattern for consistency.
- */
 @Configuration
 @EnableMethodSecurity
 public class WebSecurityConfiguration {
 
-    /**
-     * Configure password encoder using BCrypt
-     */
+    private final UserDetailsService userDetailsService;
+    private final app.web.rtgtechnologies.rent2go.iam.infrastructure.services.JwtTokenProvider tokenProvider;
+    private final AuthenticationEntryPoint unauthorizedRequestHandler;
+
+    public WebSecurityConfiguration(@Qualifier("defaultUserDetailsService") UserDetailsService userDetailsService,
+                                    app.web.rtgtechnologies.rent2go.iam.infrastructure.services.JwtTokenProvider tokenProvider,
+                                    UnauthorizedRequestHandlerEntryPoint authenticationEntryPoint) {
+        this.userDetailsService = userDetailsService;
+        this.tokenProvider = tokenProvider;
+        this.unauthorizedRequestHandler = authenticationEntryPoint;
+    }
+
+    @Bean
+    public BearerAuthorizationRequestFilter authorizationRequestFilter() {
+        return new BearerAuthorizationRequestFilter(tokenProvider, userDetailsService);
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+        return authenticationConfiguration.getAuthenticationManager();
+    }
+
+    @Bean
+    public DaoAuthenticationProvider authenticationProvider() {
+        var authProvider = new DaoAuthenticationProvider();
+        authProvider.setUserDetailsService(userDetailsService);
+        authProvider.setPasswordEncoder(passwordEncoder());
+        return authProvider;
+    }
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    /**
-     * Configure security filter chain
-     * 
-     * Allows public access to:
-     * - /api/v1/** - All REST API endpoints (JWT authentication will be handled at controller level)
-     * - /v3/api-docs/** - OpenAPI specification
-     * - /swagger-ui.html - Swagger UI
-     * - /swagger-ui/** - Swagger UI resources
-     * - /swagger-resources/** - Swagger resources
-     * - /webjars/** - Web assets
-     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        // Enable CORS
         http.cors(configurer -> configurer.configurationSource(request -> {
             var cors = new CorsConfiguration();
             cors.setAllowedOrigins(List.of("*"));
@@ -61,22 +71,27 @@ public class WebSecurityConfiguration {
             return cors;
         }));
 
-        // Disable CSRF (stateless REST API)
-        http.csrf(csrfConfigurer -> csrfConfigurer.disable());
-
-        // Configure session management as STATELESS
-        http.sessionManagement(customizer -> customizer.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-
-        // Configure authorization: Allow public access to documentation and API
-        http.authorizeHttpRequests(authorizeRequests -> authorizeRequests
-                .requestMatchers(
+        http.csrf(csrfConfigurer -> csrfConfigurer.disable())
+                .exceptionHandling(exceptionHandling -> exceptionHandling.authenticationEntryPoint(unauthorizedRequestHandler))
+                .sessionManagement(customizer -> customizer.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(authorizeRequests -> authorizeRequests
+                    .requestMatchers(HttpMethod.POST, 
+                        "/api/v1/auth/register",
+                        "/api/v1/auth/login").permitAll()
+                    .requestMatchers(
+                        "/api/v1/auth/**",
                         "/api/v1/**",
                         "/v3/api-docs/**",
                         "/swagger-ui.html",
                         "/swagger-ui/**",
                         "/swagger-resources/**",
-                        "/webjars/**").permitAll()
-                .anyRequest().authenticated());
+                        "/webjars/**",
+                        "/error",
+                        "/favicon.ico").permitAll()
+                    .anyRequest().authenticated());
+
+        http.authenticationProvider(authenticationProvider());
+        http.addFilterBefore(authorizationRequestFilter(), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
