@@ -1,10 +1,17 @@
 package app.web.rtgtechnologies.rent2go.iam.domain.model.valueobjects;
 
+import jakarta.persistence.Embeddable;
+
+@Embeddable
 public class Username {
     private static final int MIN_LENGTH = 3;
     private static final int MAX_LENGTH = 50;
 
-    private final String value;
+    private String value;
+
+    // Required by JPA
+    protected Username() {
+    }
 
     public Username(String value) {
         if (value == null || value.isBlank()) {

@@ -1,12 +1,18 @@
 package app.web.rtgtechnologies.rent2go.iam.domain.model.valueobjects;
 
+import jakarta.persistence.Embeddable;
 import java.util.regex.Pattern;
 
+@Embeddable
 public class Email {
     private static final String EMAIL_PATTERN = "^[A-Za-z0-9+_.-]+@(.+)$";
     private static final Pattern pattern = Pattern.compile(EMAIL_PATTERN);
 
-    private final String value;
+    private String value;
+
+    // Required by JPA
+    protected Email() {
+    }
 
     public Email(String value) {
         if (value == null || value.isBlank()) {
