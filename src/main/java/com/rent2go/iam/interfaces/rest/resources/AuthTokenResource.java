@@ -1,9 +1,0 @@
-package com.rent2go.iam.interfaces.rest.resources;
-
-public record AuthTokenResource(
-        String token,
-        Long userId,
-        String email,
-        String username
-) {
-}
