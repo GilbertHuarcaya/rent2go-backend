@@ -58,9 +58,14 @@ public class VehicleCommandServiceImpl implements VehicleCommandService {
 
         // Fetch category
         VehicleCategory category = vehicleCategoryRepository.findById(command.categoryId())
-            .orElseThrow(() -> new IllegalArgumentException(
-                "Category not found: " + command.categoryId()
-            ));
+            .orElseThrow(() -> {
+                var allCategories = vehicleCategoryRepository.findAll();
+                var categoryIds = allCategories.stream()
+                    .map(cat -> cat.getId() + " (" + cat.getName() + ")")
+                    .toList();
+                var message = "Category not found: " + command.categoryId() + ". Available categories: " + categoryIds;
+                return new IllegalArgumentException(message);
+            });
 
         // Create vehicle aggregate
         Vehicle vehicle = Vehicle.builder()
