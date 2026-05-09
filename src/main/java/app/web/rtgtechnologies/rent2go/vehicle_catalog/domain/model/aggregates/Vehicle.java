@@ -49,7 +49,7 @@ public class Vehicle extends BaseAggregateRoot<Long> {
 
     @Column(nullable = false, length = 15)
     @Enumerated(EnumType.STRING)
-    private String status;
+    private VehicleStatus status;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal dailyPrice;
@@ -76,25 +76,25 @@ public class Vehicle extends BaseAggregateRoot<Long> {
     // ========== Business Logic ==========
 
     public boolean isAvailable() {
-        return "AVAILABLE".equals(this.status);
+        return VehicleStatus.AVAILABLE == this.status;
     }
 
     public void makeAvailable() {
-        if (!this.status.equals("RENTED") && !this.status.equals("MAINTENANCE")) {
-            this.status = "AVAILABLE";
+        if (this.status != VehicleStatus.RENTED && this.status != VehicleStatus.MAINTENANCE) {
+            this.status = VehicleStatus.AVAILABLE;
         }
     }
 
     public void markAsRented() {
         if (this.isAvailable()) {
-            this.status = "RENTED";
+            this.status = VehicleStatus.RENTED;
         } else {
             throw new IllegalStateException("Vehicle must be available to rent");
         }
     }
 
     public void markAsMaintenanceRequired() {
-        this.status = "MAINTENANCE";
+        this.status = VehicleStatus.MAINTENANCE;
     }
 
     public void updateDailyPrice(BigDecimal newPrice) {
@@ -105,6 +105,6 @@ public class Vehicle extends BaseAggregateRoot<Long> {
     }
 
     public void retire() {
-        this.status = "RETIRED";
+        this.status = VehicleStatus.RETIRED;
     }
 }
